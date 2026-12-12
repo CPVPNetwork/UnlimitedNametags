@@ -167,19 +167,13 @@ public final class UnlimitedNameTags extends JavaPlugin implements UnlimitedName
         Bukkit.getPluginManager().registerEvents(new OtherListener(this), this);
 
 
-        if (isPaper) {
-            getLogger().info("Paper found, using Paper's tracker");
-            Bukkit.getPluginManager().registerEvents(new PaperTrackerListener(this), this);
-        } else {
-            if (!isCorrectSpigotVersion()) {
-                getLogger().severe("Unsupported Spigot version, please use 1.20.2 or higher");
-                getServer().getPluginManager().disablePlugin(this);
-                return;
-            }
-
-            getLogger().info("Paper not found, using Spigot's tracker");
-            Bukkit.getPluginManager().registerEvents(new SpigotTrackerListener(this), this);
+        if (!isPaper && !isCorrectSpigotVersion()) {
+            getLogger().severe("Unsupported Spigot version, please use 1.20.2 or higher");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
         }
+
+        Bukkit.getPluginManager().registerEvents(new TrackerListener(this), this);
 
         getLogger().info("PacketEvents found, hooking into it");
         packetEventsListener = new PacketEventsListener(this);
@@ -203,7 +197,7 @@ public final class UnlimitedNameTags extends JavaPlugin implements UnlimitedName
 
     private boolean isPaperSupported() {
         try {
-            Class.forName("io.papermc.paper.event.player.PlayerTrackEntityEvent");
+            Class.forName("io.papermc.paper.event.player.AsyncChatEvent");
             return true;
         } catch (ClassNotFoundException e) {
             return false;
